@@ -16,6 +16,7 @@
 local DEFAULT = { expandtab = false, depth = 4 }
 
 local TABS_2 = { expandtab = false, depth = 2 }
+local SPACES_2 = { expandtab = true, depth = 2 }
 local SPACES_4 = { expandtab = true, depth = 4 }
 
 -- Buffer-local overrides, applied on FileType.
@@ -34,7 +35,9 @@ local BY_FILETYPE = {
   less = TABS_2,
   json = TABS_2,
   jsonc = TABS_2,
-  yaml = TABS_2,
+
+  -- YAML forbids tab indentation, so it must stay spaces
+  yaml = SPACES_2,
 
   -- Java: spaces, depth 4 — do not fight the IntelliJ default
   java = SPACES_4,

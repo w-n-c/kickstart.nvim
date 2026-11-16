@@ -18,6 +18,7 @@ end
 local new_ts = dir .. '/New.ts' -- deliberately not created
 local new_java = dir .. '/New.java'
 local new_rkt = dir .. '/New.rkt'
+local new_yaml = dir .. '/New.yaml'
 local new_txt = dir .. '/New.txt'
 local new_py = dir .. '/New.py'
 local tabbed_ts = write('tabbed.ts', { 'function f() {', '\tif (x) {', '\t\treturn 1', '\t}', '}' })
@@ -69,12 +70,22 @@ end
 check('new .ts -> tabs, depth 2', new_ts, TABS_2)
 check('new .java -> spaces, depth 4', new_java, SPACES_4)
 check('new .rkt -> tabs, depth 2', new_rkt, TABS_2)
+check('new .yaml -> spaces, depth 2', new_yaml, SPACES_2)
 check('new .txt -> tabs, depth 4', new_txt, TABS_4)
 check('existing tab .ts -> tabs, depth 2', tabbed_ts, TABS_2)
 check('existing 4-space .ts -> spaces, depth 4', fourspace_ts, SPACES_4)
 check('existing 2-space .ts -> spaces, depth 2', twospace_ts, SPACES_2)
 check('editorconfig .ts -> spaces, depth 2', ec_ts, EDITORCONFIG_SPACES_2)
 check('new .py -> spaces, depth 4 (ftplugin)', new_py, SPACES_4)
+
+-- Whitespace display: no per-tab glyph once tabs are the default indent.
+checks = checks + 1
+if vim.o.listchars:find('»', 1, true) then
+  failures = failures + 1
+  print('FAIL - listchars hides the tab glyph (got ' .. vim.o.listchars .. ')')
+else
+  print('ok   - listchars hides the tab glyph')
+end
 
 print(('\n%d checks, %d failures'):format(checks, failures))
 vim.fn.delete(dir, 'rf')
