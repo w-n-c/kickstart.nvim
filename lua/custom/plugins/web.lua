@@ -25,7 +25,18 @@ require('typescript-tools').setup {
 }
 
 -- 3. Language Server configurations for Astro and Svelte
-vim.lsp.config('astro', {})
+vim.lsp.config('astro', {
+  before_init = function(_, config)
+    local ok, typescript = pcall(require, 'mason-lspconfig.typescript')
+    if ok then
+      local install_dir = vim.fn.expand '$MASON/packages/astro-language-server'
+      config.init_options = config.init_options or {}
+      config.init_options.typescript = config.init_options.typescript or {}
+      config.init_options.typescript.serverPath = typescript.resolve_tsserver(install_dir, config.root_dir)
+      config.init_options.typescript.tsdk = typescript.resolve_tsdk(install_dir, config.root_dir)
+    end
+  end,
+})
 vim.lsp.enable 'astro'
 
 vim.lsp.config('svelte', {})
