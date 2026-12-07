@@ -50,7 +50,7 @@ end
 local function check(name, path, expected)
   checks = checks + 1
   -- Start from a clean buffer so no local option can leak between cases.
-  vim.cmd('silent! enew!')
+  vim.cmd 'silent! enew!'
   vim.cmd('silent! edit! ' .. vim.fn.fnameescape(path))
   local got = actual(vim.api.nvim_get_current_buf())
   local ok = true
@@ -84,13 +84,13 @@ if vim.o.listchars:find('»', 1, true) then
   failures = failures + 1
   print('FAIL - listchars hides the tab glyph (got ' .. vim.o.listchars .. ')')
 else
-  print('ok   - listchars hides the tab glyph')
+  print 'ok   - listchars hides the tab glyph'
 end
 
 print(('\n%d checks, %d failures'):format(checks, failures))
 vim.fn.delete(dir, 'rf')
 if failures > 0 then
-  vim.cmd('cquit 1')
+  vim.cmd 'cquit 1'
 else
-  vim.cmd('quit')
+  vim.cmd 'quit'
 end

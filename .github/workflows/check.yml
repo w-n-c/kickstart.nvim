@@ -1,0 +1,42 @@
+name: Check
+
+# Upstream's `stylua.yml` is inert on forks by design (`if: github.repository ==
+# 'nvim-lua/kickstart.nvim'`). Keep that file pristine so upstream syncs stay
+# conflict-free, and run this repo's checks from here instead.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  specs:
+    name: Headless specs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+      # Plugin clones and treesitter parsers survive between runs, which is most
+      # of the wall time; key on the pack lockfile so a bump rebuilds them.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/nvim
+            ~/.local/state/nvim
+          key: nvim-${{ runner.os }}-${{ hashFiles('nvim-pack-lock.json') }}
+      - name: Run checks
+        run: scripts/run-tests.sh
+
+  format:
+    name: Lua formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: JohnnyMorganz/stylua-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: latest
+          args: --check .
