@@ -2,6 +2,7 @@
 # Headless test entry point.
 #   1. startup smoke: Neovim launches with the config and emits no error messages
 #   2. indentation spec: resolved indent options per filetype
+#   3. nix spec: language server, formatter and parser wiring
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,3 +20,7 @@ echo "ok   - startup clean"
 echo
 echo "== indentation spec =="
 nvim --headless -c 'luafile tests/indentation_spec.lua'
+
+echo
+echo "== nix spec =="
+nvim --headless -c 'luafile tests/nix_spec.lua'

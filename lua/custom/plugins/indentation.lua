@@ -39,6 +39,9 @@ local BY_FILETYPE = {
   -- YAML forbids tab indentation, so it must stay spaces
   yaml = SPACES_2,
 
+  -- Nix does not treat tabs as indentation
+  nix = SPACES_2,
+
   -- Java: spaces, depth 4 — do not fight the IntelliJ default
   java = SPACES_4,
 
