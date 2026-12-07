@@ -9,6 +9,12 @@ local function gh(repo) return 'https://github.com/' .. repo end
 vim.pack.add { gh 'pmizio/typescript-tools.nvim' }
 
 -- 2. TypeScript Tools setup
+-- `tsserver_plugins` entries are forwarded to tsserver as `--globalPlugins` and
+-- resolved against the project's own node_modules, so they must actually be
+-- installed there. `@astrojs/ts-plugin` and `typescript-svelte-plugin` only
+-- matter for `.ts` files that import `.astro`/`.svelte` components, and the
+-- Svelte one belongs inside the Svelte language server, not vanilla tsserver;
+-- the `astro` and `svelte` servers below already handle those file types.
 require('typescript-tools').setup {
   filetypes = {
     'javascript',
@@ -17,10 +23,9 @@ require('typescript-tools').setup {
     'typescriptreact',
   },
   settings = {
-    tsserver_plugins = {
-      '@astrojs/ts-plugin',
-      'typescript-svelte-plugin',
-    },
+    -- Only list plugins installed in the project, e.g.
+    -- { '@styled/typescript-styled-plugin' }
+    tsserver_plugins = {},
   },
 }
 
@@ -32,7 +37,6 @@ vim.lsp.config('astro', {
       local install_dir = vim.fn.expand '$MASON/packages/astro-language-server'
       config.init_options = config.init_options or {}
       config.init_options.typescript = config.init_options.typescript or {}
-      config.init_options.typescript.serverPath = typescript.resolve_tsserver(install_dir, config.root_dir)
       config.init_options.typescript.tsdk = typescript.resolve_tsdk(install_dir, config.root_dir)
     end
   end,
